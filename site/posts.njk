@@ -1,13 +1,12 @@
 ---
 title: Posts
 layout: page
-css: posts.css
 tags: nav
 eleventyNavigation:
   key: Posts
   order: 1
 ---
-<div class="posts-column h-feed">
+<div class="h-feed">
 {% set posts = collections.post | reverse %}
-{% include "post-list-grouped.njk" %}
+{% include "post-list.njk" %}
 </div>

@@ -1,0 +1,14 @@
+{% for post in posts %}
+<article class="h-entry">
+	<h{{ headingLevel or 2 }}><a class="u-url p-name" href="{{ post.url }}">{{ post.data.title }}</a></h{{ headingLevel or 2 }}>
+	<p class="p-summary">{{ post.data.description }}</p>
+	{% if post.data.contentTags.length %}
+	<ul>
+		{% for tag in post.data.contentTags %}
+		<li><a class="p-category" href="/tags/{{ tag | slugify }}/">{{ tag }}</a></li>
+		{% endfor %}
+	</ul>
+	{% endif %}
+	<time class="dt-published" datetime="{{ post.date | htmlDateString }}">{{ post.date | prettyDate }}</time>
+</article>
+{% endfor %}

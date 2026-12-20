@@ -5,18 +5,13 @@ pagination:
   alias: tag
   addAllPagesToCollections: true
 layout: page
-css: posts.css
 eleventyComputed:
   title: '{{ tag }}'
   pageTitle: 'Tagged: {{ tag }} · craveytrain.com'
 permalink: /tags/{{ tag | slugify }}/
 ---
 
-<div class="posts-column">
 {% set posts = collections[tag] | reverse %}
-{% include "post-list-grouped.njk" %}
+{% include "post-list.njk" %}
 
-<div class="archive-closer">
-  <a href="/tags/" class="archive-link">All Tags</a>
-</div>
-</div>
+<p><a href="/tags/">All Tags</a></p>

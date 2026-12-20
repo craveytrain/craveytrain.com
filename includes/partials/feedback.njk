@@ -5,16 +5,12 @@
 {% set seenKeys = [] %}
 {% set items = [] %}
 {% for item in combined %}
-  {% set key = item.author.url if item.author and item.author.url else item.url %}
-  {% if seenKeys.indexOf(key) == -1 %}
-    {% set pushKey = seenKeys.push(key) %}
-    {% set pushItem = items.push(item) %}
-  {% endif %}
+	{% set key = item.author.url if item.author and item.author.url else item.url %}
+	{% if seenKeys.indexOf(key) == -1 %}
+		{% set pushKey = seenKeys.push(key) %}
+		{% set pushItem = items.push(item) %}
+	{% endif %}
 {% endfor %}
-<div class="facepile-row">
-  <span class="facepile-rule"></span>
-  {% include "facepile.njk" %}
-  <span class="facepile-caption">{{ likes.length }} {{ "like" | pluralize(likes.length) }} · {{ reposts.length }} {{ "repost" | pluralize(reposts.length) }}</span>
-  <span class="facepile-rule"></span>
-</div>
+{% include "facepile.njk" %}
+<p>{{ likes.length }} {{ "like" | pluralize(likes.length) }} · {{ reposts.length }} {{ "repost" | pluralize(reposts.length) }}</p>
 {% endif %}

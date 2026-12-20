@@ -1,21 +1,11 @@
-const datedEntry = /^\d{4}-\d{2}-\d{2}$/
+import prettyDate from '../../utils/pretty-date.js'
 
-const prettyDate = date =>
-	new Date(date).toLocaleDateString('en-US', {
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric',
-		timeZone: 'UTC',
-	})
-
+// every file in this folder is a dated entry: YYYY-MM-DD.md, no front matter
 export default {
 	layout: 'now',
 	'override:tags': ['now'],
 	eleventyComputed: {
-		title: data =>
-			datedEntry.test(data.page.fileSlug)
-				? `Now, ${prettyDate(data.date)}`
-				: data.title,
-		year: data => new Date(data.date || data.page.date).getUTCFullYear(),
+		title: data => `Now, ${prettyDate(data.page.date)}`,
+		year: data => data.page.date.getUTCFullYear(),
 	},
 }

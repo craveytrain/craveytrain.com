@@ -1,5 +1,6 @@
 # Tooling files
 .vscode
+.nova
 .DS_Store
 .env
 

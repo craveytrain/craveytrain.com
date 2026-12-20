@@ -2,10 +2,14 @@
 
 Personal website for Mike Cravey. Blog posts, now page system with archives, colophon history, and uses page. Built with Eleventy.
 
+## Goal
+
+Semantic HTML first. Every page is complete, readable, and navigable with no CSS and no JavaScript. Style gets built on top of that markup over time, tag selectors first.
+
 ## Tech Stack
 
 - Eleventy 3.0 (ESM config; `type: "module"` in package.json)
-- No CSS preprocessor. Plain CSS with custom properties.
+- No CSS or JavaScript yet. CSS, when added: plain CSS with custom properties, no preprocessor.
 - No TypeScript
 - No build step beyond Eleventy
 
@@ -17,10 +21,6 @@ Personal website for Mike Cravey. Blog posts, now page system with archives, col
 - `npm run format`, Prettier write
 
 Pre-commit hook (husky + lint-staged) runs ESLint and Prettier on staged files.
-
-## Design System
-
-Affiche design: a vintage French railway travel poster. Every page sits inside a poster frame (14px border, 8px mobile, with a keyline inset). Two-layer oklch tokens: fixed pigments in Layer 1, semantic roles in Layer 2 that remap via `light-dark()` for jour (light) and nuit (dark) modes. Jour/nuit follows OS preference by default (auto), with a three-state `<theme-toggle>` web component in the header to pin jour or nuit. Type is Bebas Neue (display caps), Jost (body/UI), and Yellowtail (script flourish), all self-hosted. Centered poster composition, no left-gutter grid. One 768px layout breakpoint, mobile-first, plus a tightly-scoped `<375px` clamp tier (icon-only theme toggle, row-tag clamp) that never resizes or repositions anything else. Safari chrome tinting via two theme-color metas (light/dark), synced by the toggle when a mode is pinned. Full spec in `DESIGN.md`, component inventory in `COMPONENTS.md`.
 
 ## Principles
 
@@ -46,26 +46,31 @@ blockquote.pull {
 }
 ```
 
-## Key Files
+## Markup
 
-- CSS: `static/css/main.css`, `home.css`, `posts.css`, `prose.css`, `content-pages.css`
-- JS: `static/js/theme-toggle.js` (theme toggle web component)
-- Layouts: `layouts/base.njk`, `post.njk`, `content-page.njk`, `now.njk`, `page.njk`
-- Partials: `partials/header.njk`, `footer.njk`, `skip-link.njk`, `feedback.njk`, `replies.njk`
+- Choose the element for what the content is. A `<div>` or `<span>` needs a job, such as carrying a microformat.
+- Classes are for microformats and for style variations, never for base styling.
+- One `<h1>` per page, and no skipped heading levels.
+- A set of links is a list.
+- A title with a tagline is an `<hgroup>`.
+- A date is a `<time>` with a date-only `datetime` (`YYYY-MM-DD`).
+- The same content is marked up the same way everywhere. A post in a list is the same on the home page, the posts index, and a tag page: title, excerpt, tags, date.
+
+## Microformats
+
+Microformat classes (`h-*`, `p-*`, `u-*`, `dt-*`, `e-*`) and `rel="me"` links are load-bearing: other sites and tools read them. Don't rename, move, or drop them when changing markup or adding style.
+
+## Accessibility
+
+- Real landmarks: `<header>`, `<nav>`, `<main>`, `<footer>`.
+- Decorative elements carry `aria-hidden="true"`. Anything meaningful has a text name.
+- Light and dark follow the OS preference.
+- No skip link while the header is only the site title and a few links.
 
 ## Key Decisions
 
-- Page-specific CSS loaded via frontmatter, not globally
-- Footer nav links are hardcoded in `includes/partials/footer.njk`
-- `override:tags` prevents data cascade tag merging
-- Static tag pages over client-side JS filtering
-- Self-hosted fonts: Bebas Neue, Jost (variable), Yellowtail (OFL), plus Inconsolata for code
-- Two token layers, no component-token tier; components reference semantic roles only, never pigments directly
-- `scripts/wcag.py` validates 7 contrast pairs in both jour and nuit; re-run after any token change
-- `splitBySections` filter parses rendered HTML by H2 for band-heading sections (Uses via content-page layout, and the now layout's fallback); Colophon builds the same bands by looping its own collection on `layout: base`, without this filter
-- Combined likes+reposts facepile (max 4 faces + `+N` chip)
-- Three-state theme toggle (jour/nuit/auto): `<theme-toggle>` web component, `localStorage` key `theme` (absent = auto), sets `data-theme` on `<html>` which forces `color-scheme` so `light-dark()` roles resolve to the pinned mode
-- Semantic container names, no `.container` utility
+- Static pages over client-side JavaScript: tag pages are built, not filtered in the browser
+- `site/now/` holds only dated entries (`YYYY-MM-DD.md`, no front matter); anything else placed there gets published as an entry
 
 ## Preview Server
 
@@ -89,6 +94,7 @@ Manual browser review. No automated tests. Lint runs in the pre-commit hook and 
 **Never:**
 
 - Break existing `/posts/<slug>/` URLs. The permalink structure is load-bearing for external links.
+- Change any other public URL without asking.
 - Add a build step beyond Eleventy (no bundler, no preprocessor)
 - Add TypeScript or a CSS preprocessor
 - Push directly to `main`. Use a feature branch and PR.

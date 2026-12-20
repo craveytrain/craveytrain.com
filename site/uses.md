@@ -1,11 +1,10 @@
 ---
 title: Uses
-layout: content-page
+layout: page
 tags: nav
 eleventyNavigation:
   key: Uses
   order: 2
-subtitle: "Here's a current snapshot of the tools I use."
 ---
 
 This page is proving to be a difficult one to keep updated because I'm constantly tinkering, but here's a snapshot.
