@@ -1,0 +1,12 @@
+---
+title: Now
+layout: now
+tags: nav
+eleventyNavigation:
+  key: Now
+  order: 0
+---
+{% set latest = collections.now | last %}
+<p>Last updated <time datetime="{{ latest.date | htmlDateString }}">{{ latest.date | prettyDate }}</time></p>
+
+{{ latest.content | safe }}

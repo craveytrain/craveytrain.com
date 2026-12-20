@@ -1,35 +1,33 @@
 ---
 layout: base
-css: prose.css
 ogType: article
 ---
 
 <article class="h-entry">
-  <header class="post-header">
-    <a class="u-url" href="{{ page.url }}"><time class="post-date dt-published" datetime="{{ date | htmlDateString }}">{{ date | prettyDate }}</time></a>
-    <a class="p-author h-card" href="/" hidden>Mike Cravey</a>
-    <h1 class="post-title p-name">{{ title }}</h1>
-    {% if contentTags.length > 0 %}
-    <div class="tag-links">
-      {% for tag in contentTags %}
-      <a class="p-category" href="/tags/{{ tag | slugify }}/">{{ tag }}</a>
-      {% if not loop.last %}<span aria-hidden="true">◆</span>{% endif %}
-      {% endfor %}
-    </div>
-    {% endif %}
-  </header>
+	<header>
+		<a class="u-url" href="{{ page.url }}"><time class="dt-published" datetime="{{ date | htmlDateString }}">{{ date | prettyDate }}</time></a>
+		<a class="p-author h-card" href="/" hidden>Mike Cravey</a>
+		<h1 class="p-name">{{ title }}</h1>
+		{% if contentTags.length > 0 %}
+		<ul>
+			{% for tag in contentTags %}
+				<li><a class="p-category" href="/tags/{{ tag | slugify }}/">{{ tag }}</a></li>
+			{% endfor %}
+		</ul>
+		{% endif %}
+	</header>
 
-  <div class="post-content e-content">
-    {{ content | safe }}
-  </div>
+	<div class="e-content">
+		{{ content | safe }}
+	</div>
 
-  {% include "partials/feedback.njk" %}
+	{% include "partials/feedback.njk" %}
 
-  {% set replies = mentions | webmentionsByType('in-reply-to') %}
-  {% if replies.length > 0 %}
-  <section class="replies-section">
-    <h2 class="band-heading">Replies</h2>
-    {% include "replies.njk" %}
-  </section>
-  {% endif %}
+	{% set replies = mentions | webmentionsByType('in-reply-to') %}
+	{% if replies.length > 0 %}
+	<section>
+		<h2>Replies</h2>
+		{% include "replies.njk" %}
+	</section>
+	{% endif %}
 </article>

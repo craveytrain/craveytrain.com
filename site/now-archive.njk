@@ -1,0 +1,14 @@
+---
+title: Now Archive
+layout: page
+permalink: /now/archive/
+---
+
+{% for year, yearEntries in collections.now | groupby("data.year") | dictsort | reverse %}
+	<h2>{{ year }}</h2>
+	<ul>
+		{% for entry in yearEntries | reverse %}
+			<li><a href="{{ entry.url }}"><time datetime="{{ entry.date | htmlDateString }}">{{ entry.date | prettyDate }}</time></a></li>
+		{% endfor %}
+	</ul>
+{% endfor %}

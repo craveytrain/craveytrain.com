@@ -11,3 +11,7 @@ slides
 
 # Symlinks (prettier errors on these)
 CLAUDE.md
+
+# Nunjucks: no reliable Prettier parser. The plugin bundled with the Nova
+# Prettier extension breaks whitespace-sensitive markup. .editorconfig sets tabs.
+*.njk

@@ -1,11 +1,12 @@
 import fs from 'fs/promises'
+import { IdAttributePlugin } from '@11ty/eleventy'
 import eleventyNavigationPlugin from '@11ty/eleventy-navigation'
 import { feedPlugin } from '@11ty/eleventy-plugin-rss'
 import contentTags from './utils/content-tags.js'
-import groupByYearDesc from './utils/group-by-year.js'
 import tagList from './utils/tag-list.js'
 import { getWebmentionsForUrl, webmentionsByType } from './utils/webmentions.js'
 import pluralize from './utils/pluralize.js'
+import prettyDate from './utils/pretty-date.js'
 
 const metadata = await fs
 	.readFile('./data/metadata.json', 'utf8')
@@ -45,36 +46,27 @@ export default async function (eleventyConfig) {
 	eleventyConfig.addPassthroughCopy({ 'static/favicons': 'favicons' })
 	eleventyConfig.addPassthroughCopy({ 'static/cv': 'cv' })
 	eleventyConfig.addPassthroughCopy({ 'static/slides': 'slides' })
-	eleventyConfig.addPassthroughCopy({ 'static/fonts': 'fonts' })
-	eleventyConfig.addPassthroughCopy({ 'static/css': 'css' })
-	eleventyConfig.addPassthroughCopy({ 'static/js': 'js' })
 	eleventyConfig.addPassthroughCopy({
-	        'node_modules/microlighter/dist/microlighter.min.js':
-	                'js/microlighter/microlighter.min.js',
+		'node_modules/microlighter/dist/microlighter.min.js':
+			'js/microlighter/microlighter.min.js',
 	})
 	eleventyConfig.addPassthroughCopy({
-	        'node_modules/microlighter/dist/grammars/bash.js':
-	                'js/microlighter/grammars/bash.js',
+		'node_modules/microlighter/dist/grammars/bash.js':
+			'js/microlighter/grammars/bash.js',
 	})
 	eleventyConfig.addPassthroughCopy({
-	        'node_modules/microlighter/dist/grammars/css.js':
-	                'js/microlighter/grammars/css.js',
+		'node_modules/microlighter/dist/grammars/css.js':
+			'js/microlighter/grammars/css.js',
 	})
 	eleventyConfig.addPassthroughCopy({
-	        'node_modules/microlighter/dist/grammars/html.js':
-	                'js/microlighter/grammars/html.js',
+		'node_modules/microlighter/dist/grammars/html.js':
+			'js/microlighter/grammars/html.js',
 	})
 	eleventyConfig.addPassthroughCopy({
-	        'node_modules/microlighter/dist/grammars/javascript.js':
-	                'js/microlighter/grammars/javascript.js',
+		'node_modules/microlighter/dist/grammars/javascript.js':
+			'js/microlighter/grammars/javascript.js',
 	})
 	eleventyConfig.addPassthroughCopy({ 'static/robots.txt': 'robots.txt' })
-
-	if (process.env.ELEVENTY_ENV !== 'production') {
-		eleventyConfig.addPassthroughCopy({
-			'static/design-system.html': 'design-system.html',
-		})
-	}
 
 	// merge it deep
 	eleventyConfig.setDataDeepMerge(true)
@@ -82,32 +74,14 @@ export default async function (eleventyConfig) {
 	// filter and sort nav items
 	eleventyConfig.addPlugin(eleventyNavigationPlugin)
 
-	// pretty date
-	eleventyConfig.addFilter('prettyDate', dateObj =>
-		dateObj
-			? dateObj.toLocaleDateString('en-US', {
-					month: 'short',
-					day: 'numeric',
-					year: 'numeric',
-					timeZone: 'UTC',
-				})
-			: dateObj
-	)
+	// id attribute on every heading, for deep links
+	eleventyConfig.addPlugin(IdAttributePlugin)
+
+	eleventyConfig.addFilter('prettyDate', prettyDate)
 
 	// https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#valid-date-string
 	eleventyConfig.addFilter('htmlDateString', dateObj =>
-		dateObj ? dateObj.toISOString() : dateObj
-	)
-
-	// month and year only (e.g., "Jan 2025")
-	eleventyConfig.addFilter('monthYear', dateObj =>
-		dateObj
-			? dateObj.toLocaleDateString('en-US', {
-					month: 'short',
-					year: 'numeric',
-					timeZone: 'UTC',
-				})
-			: dateObj
+		dateObj ? dateObj.toISOString().slice(0, 10) : dateObj
 	)
 
 	eleventyConfig.addFilter('getWebmentionsForUrl', getWebmentionsForUrl)
@@ -118,26 +92,15 @@ export default async function (eleventyConfig) {
 	// generate tags
 	eleventyConfig.addCollection('tagList', tagList)
 
-	const datedNowEntry = /^\d{4}-\d{2}-\d{2}$/
-	eleventyConfig.addCollection('nowEntries', collectionApi =>
-		collectionApi
-			.getFilteredByTag('now')
-			.filter(item => datedNowEntry.test(item.page.fileSlug))
-			.sort((a, b) => a.date - b.date)
-	)
-
 	// combined feed: posts + dated now pages, sorted by date
 	eleventyConfig.addCollection('feed', collectionApi =>
 		[
 			...collectionApi.getFilteredByTag('post'),
-			...collectionApi
-				.getFilteredByTag('now')
-				.filter(item => item.page.url !== '/now/'),
+			...collectionApi.getFilteredByTag('now'),
 		].sort((a, b) => a.date - b.date)
 	)
 
 	eleventyConfig.addFilter('contentTags', contentTags)
-	eleventyConfig.addFilter('groupByYearDesc', groupByYearDesc)
 
 	// head filter - get first N items from array
 	eleventyConfig.addFilter('head', (array, n) => {
@@ -146,25 +109,6 @@ export default async function (eleventyConfig) {
 			return array.slice(n)
 		}
 		return array.slice(0, n)
-	})
-
-	// splitBySections filter - parse HTML content by H2 tags
-	eleventyConfig.addFilter('splitBySections', function (content) {
-		// Split HTML content by H2 tags, return array of {label, content}
-		const sections = []
-		const h2Regex = /<h2[^>]*>(.*?)<\/h2>/gi
-		const parts = content.split(h2Regex)
-
-		// parts[0] is content before first H2 (usually empty)
-		// parts[1] is first H2 text, parts[2] is content after first H2
-		// parts[3] is second H2 text, parts[4] is content after second H2, etc.
-		for (let i = 1; i < parts.length; i += 2) {
-			const label = parts[i].trim()
-			const sectionContent = parts[i + 1] || ''
-			sections.push({ label, content: sectionContent.trim() })
-		}
-
-		return sections
 	})
 
 	eleventyConfig.addPlugin(feedPlugin, {
